@@ -1,0 +1,68 @@
+[
+  {
+    "id": "LOW_001",
+    "timestamp": "2017-02-01 00:00:00",
+    "user": "backup",
+    "ip": "20.251.0.0",
+    "action": "ListBuckets",
+    "service": "s3.amazonaws.com",
+    "region": "us-west-2",
+    "error": "NoError",
+    "expected_risk": "LOW"
+  },
+  {
+    "id": "LOW_002",
+    "timestamp": "2017-02-01 00:00:00",
+    "user": "backup",
+    "ip": "49.251.0.0",
+    "action": "DescribeInstances",
+    "service": "ec2.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_risk": "LOW"
+  },
+  {
+    "id": "MEDIUM_001",
+    "timestamp": "2017-02-01 00:00:00",
+    "user": "Level6",
+    "ip": "137.53.0.0",
+    "action": "GetIntegration",
+    "service": "apigateway.amazonaws.com",
+    "region": "us-west-2",
+    "error": "NotFoundException",
+    "expected_risk": "MEDIUM"
+  },
+  {
+    "id": "MEDIUM_002",
+    "timestamp": "2017-02-01 00:00:00",
+    "user": "Unknown",
+    "ip": "252.254.0.0",
+    "action": "ListUsers",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "AccessDenied",
+    "expected_risk": "MEDIUM"
+  },
+  {
+    "id": "HIGH_001",
+    "timestamp": "2017-02-01 00:00:00",
+    "user": "Unknown",
+    "ip": "255.253.0.0",
+    "action": "DeleteUser",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_risk": "HIGH"
+  },
+  {
+    "id": "HIGH_002",
+    "timestamp": "2017-05-01 00:00:00",
+    "user": "Unknown",
+    "ip": "255.253.0.0",
+    "action": "CreateAccessKey",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_risk": "HIGH"
+  }
+]

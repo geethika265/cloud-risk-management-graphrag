@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+live_feed.json
+*.log
+dec12_18features.csv
+dec12_18features.csv.zip
+.env
