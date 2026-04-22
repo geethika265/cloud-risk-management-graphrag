@@ -9,6 +9,9 @@ BOOTSTRAP_SERVERS = "localhost:9092"
 MAX_LOGS = int(os.getenv("MAX_LOGS", "0"))
 FILTER_RISK = os.getenv("FILTER_RISK", "").strip().upper()
 FILTER_ACTION = os.getenv("FILTER_ACTION", "").strip()
+FILTER_USER = os.getenv("FILTER_USER", "").strip()
+START_INDEX = int(os.getenv("START_INDEX", "0"))
+END_INDEX = int(os.getenv("END_INDEX", "0"))
 SEND_INTERVAL_SECONDS = float(os.getenv("SEND_INTERVAL_SECONDS", "0"))
 STRIP_PRECOMPUTED_RISK = os.getenv("STRIP_PRECOMPUTED_RISK", "true").lower() == "true"
 
@@ -42,6 +45,19 @@ def select_logs(logs):
             if log.get("action") == FILTER_ACTION
         ]
 
+    if FILTER_USER:
+        selected = [
+            (index, log)
+            for index, log in selected
+            if log.get("user") == FILTER_USER
+        ]
+
+    if START_INDEX > 0:
+        selected = selected[START_INDEX:]
+
+    if END_INDEX > 0:
+        selected = selected[:END_INDEX]
+
     if MAX_LOGS > 0:
         selected = selected[:MAX_LOGS]
 
@@ -60,6 +76,10 @@ def main():
     selected_logs = select_logs(logs)
     print(f"Loaded {len(logs)} structured logs.")
     print(f"Selected {len(selected_logs)} logs for topic '{TOPIC}'.")
+    if FILTER_USER:
+        print(f"User filter applied: {FILTER_USER}")
+    if START_INDEX > 0 or END_INDEX > 0:
+        print(f"Selection window: start={START_INDEX}, end={'all' if END_INDEX <= 0 else END_INDEX}")
     if SEND_INTERVAL_SECONDS > 0:
         print(f"Realtime replay enabled: sending one log every {SEND_INTERVAL_SECONDS:.1f} seconds.")
     if STRIP_PRECOMPUTED_RISK:
