@@ -350,6 +350,16 @@
       line-height: 1.55;
     }
 
+    .block a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .block a:hover {
+      text-decoration: underline;
+    }
+
     .log-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -435,8 +445,8 @@
       </div>
       <p>
         This system converts AWS CloudTrail logs into structured security events, stores user behavior in a Neo4j
-        knowledge graph, retrieves historical context for each user, and assigns a risk level so analysts can
-        prioritize dangerous cloud activity quickly.
+        knowledge graph, retrieves temporal attack context for each user and IP, and assigns a risk level so analysts
+        can prioritize dangerous cloud activity quickly.
       </p>
       <div class="hero-grid">
         <div class="metric">
@@ -460,7 +470,7 @@
           <div class="eyebrow">Live Proof</div>
           <h2>Real-Time Analyzer Feed</h2>
         </div>
-        <p>This section updates automatically from the running analyzer. It shows the latest processed cloud events, their risk labels, and the graph context used during assessment.</p>
+        <p>This section updates automatically from the running analyzer. It shows the latest processed cloud events, their baseline risk, temporal graph-aware risk, matched attack chain, counterfactual explanation, and the graph context used during assessment.</p>
       </div>
       <div class="live-grid">
         <aside class="status-card">
@@ -505,7 +515,7 @@
             </div>
           </div>
           <div class="why">
-            <p><strong>How to show this live:</strong> keep <span class="codeish" style="display:inline-block;padding:2px 8px;">python risk_analyzer.py</span> running, then send a few events with <span class="codeish" style="display:inline-block;padding:2px 8px;">MAX_LOGS=3 FILTER_RISK=HIGH python send_to_kafka.py</span>.</p>
+            <p><strong>How to show this live:</strong> keep <span class="codeish" style="display:inline-block;padding:2px 8px;">python risk_analyzer.py</span> running, then send a small stream with <span class="codeish" style="display:inline-block;padding:2px 8px;">MAX_LOGS=20 python send_to_kafka.py</span>.</p>
           </div>
         </aside>
 
@@ -517,146 +527,6 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <div class="eyebrow">How It Works</div>
-          <h2>Simple Demo Story</h2>
-        </div>
-        <p>Use this exact flow while presenting. It avoids code-heavy explanation and shows how risk management happens step by step.</p>
-      </div>
-      <div class="flow">
-        <article class="step">
-          <div class="step-number">1</div>
-          <h3>Log Ingestion</h3>
-          <p>A raw CloudTrail event enters the pipeline through Kafka. This represents activity happening inside the cloud environment.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">2</div>
-          <h3>Security Structuring</h3>
-          <p>The system extracts the important fields: user, action, IP, service, region, and error status.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">3</div>
-          <h3>Graph Memory</h3>
-          <p>Neo4j stores the user, action, and IP relationships so the event can be interpreted using historical behavior, not isolation.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">4</div>
-          <h3>Risk Prioritization</h3>
-          <p>The system retrieves graph context and assigns a LOW, MEDIUM, or HIGH risk label to support cloud risk management.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <div class="eyebrow">Demo Cases</div>
-          <h2>Three Examples Mam Can Understand</h2>
-        </div>
-        <p>These are the clearest examples to present: one benign event, one suspicious event, and one critical identity-management event.</p>
-      </div>
-
-      <div class="cases">
-        <article class="case">
-          <div class="badge low">Low Risk Example</div>
-          <div class="block">
-            <div class="label">Incoming Log</div>
-            <div class="log-grid">
-              <div class="field"><span>User</span><strong>backup</strong></div>
-              <div class="field"><span>Action</span><strong>ListBuckets</strong></div>
-              <div class="field"><span>IP</span><strong>20.251.0.0</strong></div>
-              <div class="field"><span>Service</span><strong>s3.amazonaws.com</strong></div>
-              <div class="field"><span>Region</span><strong>us-west-2</strong></div>
-              <div class="field"><span>Error</span><strong>NoError</strong></div>
-            </div>
-          </div>
-          <div class="block">
-            <div class="label">Retrieved Graph Context</div>
-            <p>Known actions: ListBuckets, DescribeInstances, DescribeSnapshots, GetUser</p>
-            <p>Known IPs: 20.251.0.0, 49.251.0.0, 83.19.0.0</p>
-          </div>
-          <div class="block">
-            <div class="label">Risk Output</div>
-            <p><strong>ANOMALY:</strong> No major anomaly detected</p>
-            <p><strong>RISK:</strong> LOW</p>
-            <p><strong>REASON:</strong> This is mainly a read or listing action and does not directly modify credentials, users, or policies.</p>
-          </div>
-        </article>
-
-        <article class="case">
-          <div class="badge medium">Medium Risk Example</div>
-          <div class="block">
-            <div class="label">Incoming Log</div>
-            <div class="log-grid">
-              <div class="field"><span>User</span><strong>Unknown</strong></div>
-              <div class="field"><span>Action</span><strong>ListUsers</strong></div>
-              <div class="field"><span>IP</span><strong>252.254.0.0</strong></div>
-              <div class="field"><span>Service</span><strong>iam.amazonaws.com</strong></div>
-              <div class="field"><span>Region</span><strong>us-east-1</strong></div>
-              <div class="field"><span>Error</span><strong>AccessDenied</strong></div>
-            </div>
-          </div>
-          <div class="block">
-            <div class="label">Retrieved Graph Context</div>
-            <p>Known actions: ListUsers, GetUser, DescribeSnapshots</p>
-            <p>Known IPs: 85.50.0.0, 252.254.0.0, 255.253.0.0</p>
-          </div>
-          <div class="block">
-            <div class="label">Risk Output</div>
-            <p><strong>ANOMALY:</strong> Potential suspicious behavior detected</p>
-            <p><strong>RISK:</strong> MEDIUM</p>
-            <p><strong>REASON:</strong> The user is attempting an IAM enumeration-style action and received an access denied error, which may indicate probing or unauthorized discovery attempts.</p>
-          </div>
-        </article>
-
-        <article class="case">
-          <div class="badge high">High Risk Example</div>
-          <div class="block">
-            <div class="label">Incoming Log</div>
-            <div class="log-grid">
-              <div class="field"><span>User</span><strong>Unknown</strong></div>
-              <div class="field"><span>Action</span><strong>DeleteUser</strong></div>
-              <div class="field"><span>IP</span><strong>255.253.0.0</strong></div>
-              <div class="field"><span>Service</span><strong>iam.amazonaws.com</strong></div>
-              <div class="field"><span>Region</span><strong>us-east-1</strong></div>
-              <div class="field"><span>Error</span><strong>NoError</strong></div>
-            </div>
-          </div>
-          <div class="block">
-            <div class="label">Retrieved Graph Context</div>
-            <p>Known actions: DeleteUser, CreateAccessKey, ListUsers, GetUser</p>
-            <p>Known IPs: 255.253.0.0, 252.254.0.0</p>
-          </div>
-          <div class="block">
-            <div class="label">Risk Output</div>
-            <p><strong>ANOMALY:</strong> Sensitive cloud action detected</p>
-            <p><strong>RISK:</strong> HIGH</p>
-            <p><strong>REASON:</strong> Deleting a cloud IAM user directly affects identity and access management, so it is treated as a critical event requiring immediate attention.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <div class="eyebrow">What To Say</div>
-          <h2>Simple Explanation For Mam</h2>
-        </div>
-      </div>
-      <div class="why">
-        <p><strong>Our project performs cloud risk management.</strong> It does that by reading CloudTrail logs, identifying important security fields, storing user behavior in a knowledge graph, and assigning a risk level to each cloud action.</p>
-        <p><strong>Why this is useful:</strong> normal read actions are treated as lower priority, while suspicious failed IAM actions and sensitive identity-management actions are escalated to medium or high risk.</p>
-        <p><strong>What the graph adds:</strong> instead of looking at one log in isolation, we also look at the user's known actions and IP history, which gives context for the final risk assessment.</p>
-      </div>
-    </section>
-
-    <section class="footer-note">
-      <h3>Best Demo Sequence</h3>
-      <p>Open this page through a local server so the live feed can update. Recommended command: <strong>python3 -m http.server 8000</strong> and then open <strong>http://localhost:8000/demo_dashboard.html</strong>. Keep the analyzer running in another terminal.</p>
-    </section>
   </div>
   <script>
     const riskClass = (risk) => {
@@ -665,6 +535,27 @@
       if (value === "medium") return "medium";
       return "low";
     };
+
+    function renderMitrePrimary(tactic) {
+      if (!tactic) return "Not available";
+      if (tactic.mapped && tactic.url) {
+        return `<a href="${tactic.url}" target="_blank" rel="noreferrer">${tactic.id} - ${tactic.name}</a>`;
+      }
+      return tactic.name || "No Direct MITRE Mapping";
+    }
+
+    function renderMitreList(tactics) {
+      if (!Array.isArray(tactics) || !tactics.length) {
+        return "None";
+      }
+
+      return tactics.map((tactic) => {
+        if (tactic.mapped && tactic.url) {
+          return `<a href="${tactic.url}" target="_blank" rel="noreferrer">${tactic.id} - ${tactic.name}</a>`;
+        }
+        return tactic.name || "No Direct MITRE Mapping";
+      }).join(", ");
+    }
 
     function setStatus(feed) {
       const statusEl = document.getElementById("liveStatus");
@@ -720,16 +611,45 @@
             </div>
           </div>
           <div class="block">
-            <div class="label">Anomaly</div>
-            <p>${event.anomaly || "No anomaly text available."}</p>
-          </div>
-          <div class="block">
             <div class="label">RAG Status</div>
             <p>${event.rag_status || "UNKNOWN"}</p>
           </div>
           <div class="block">
+            <div class="label">Baseline vs Final Risk</div>
+            <p><strong>Baseline:</strong> ${event.baseline_risk || "LOW"}</p>
+            <p><strong>Final:</strong> ${event.risk || "LOW"}</p>
+            <p><strong>Graph Impact:</strong> ${event.graph_impact || "NONE"}</p>
+          </div>
+          <div class="block">
+            <div class="label">Temporal Attack Chain</div>
+            <p><strong>Matched Chain:</strong> ${event.attack_chain || "NONE"}</p>
+            <p><strong>Primary Tactic:</strong> ${event.primary_tactic || "BENIGN_ACTIVITY"}</p>
+            <p><strong>Supporting Tactics:</strong> ${
+              Array.isArray(event.supporting_tactics) && event.supporting_tactics.length
+                ? event.supporting_tactics.join(", ")
+                : "None"
+            }</p>
+          </div>
+          <div class="block">
+            <div class="label">MITRE ATT&CK Alignment</div>
+            <p><strong>Primary ATT&CK Tactic:</strong> ${renderMitrePrimary(event.primary_mitre)}</p>
+            <p><strong>Supporting ATT&CK Tactics:</strong> ${renderMitreList(event.supporting_mitre)}</p>
+          </div>
+          <div class="block">
+            <div class="label">Anomaly</div>
+            <p>${event.anomaly || "No anomaly text available."}</p>
+          </div>
+          <div class="block">
             <div class="label">Reason</div>
             <p>${event.reason || "No reason available."}</p>
+          </div>
+          <div class="block">
+            <div class="label">Counterfactual</div>
+            <p>${event.counterfactual || "No counterfactual available."}</p>
+          </div>
+          <div class="block">
+            <div class="label">Recommended Response</div>
+            <p>${event.recommendation || "No recommendation available."}</p>
           </div>
           <div class="block">
             <div class="label">Retrieved Graph Context</div>

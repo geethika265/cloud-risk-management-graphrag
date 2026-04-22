@@ -26,13 +26,21 @@ def load_logs(filepath: str):
 
 
 def select_logs(logs):
-    selected = logs
+    selected = list(enumerate(logs))
 
     if FILTER_RISK:
-        selected = [log for log in selected if log.get("risk_level", "").upper() == FILTER_RISK]
+        selected = [
+            (index, log)
+            for index, log in selected
+            if log.get("risk_level", "").upper() == FILTER_RISK
+        ]
 
     if FILTER_ACTION:
-        selected = [log for log in selected if log.get("action") == FILTER_ACTION]
+        selected = [
+            (index, log)
+            for index, log in selected
+            if log.get("action") == FILTER_ACTION
+        ]
 
     if MAX_LOGS > 0:
         selected = selected[:MAX_LOGS]
@@ -40,8 +48,9 @@ def select_logs(logs):
     return selected
 
 
-def prepare_log_for_stream(log):
+def prepare_log_for_stream(index, log):
     outgoing = dict(log)
+    outgoing["event_index"] = index
     if STRIP_PRECOMPUTED_RISK:
         outgoing.pop("risk_level", None)
     return outgoing
@@ -68,7 +77,8 @@ def main():
 
     try:
         for i, log in enumerate(selected_logs, start=1):
-            outgoing_log = prepare_log_for_stream(log)
+            event_index, raw_log = log
+            outgoing_log = prepare_log_for_stream(event_index, raw_log)
             future = producer.send(TOPIC, outgoing_log)
             future.get(timeout=10)  # ensures message was sent
             sent_count += 1

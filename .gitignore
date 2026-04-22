@@ -1,8 +1,14 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.coverage
+.idea/
 .DS_Store
 live_feed.json
+live_feed.json.tmp
 *.log
 dec12_18features.csv
 dec12_18features.csv.zip

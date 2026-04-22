@@ -1,39 +1,18 @@
 [
   {
-    "id": "LOW_001",
+    "id": "BASELINE_LOW_001",
     "timestamp": "2017-02-01 00:00:00",
-    "user": "backup",
-    "ip": "20.251.0.0",
-    "action": "ListBuckets",
-    "service": "s3.amazonaws.com",
-    "region": "us-west-2",
-    "error": "NoError",
-    "expected_risk": "LOW"
-  },
-  {
-    "id": "LOW_002",
-    "timestamp": "2017-02-01 00:00:00",
-    "user": "backup",
-    "ip": "49.251.0.0",
-    "action": "DescribeInstances",
-    "service": "ec2.amazonaws.com",
+    "user": "Level5",
+    "ip": "255.253.0.0",
+    "action": "GetUser",
+    "service": "iam.amazonaws.com",
     "region": "us-east-1",
     "error": "NoError",
-    "expected_risk": "LOW"
+    "expected_baseline_risk": "LOW",
+    "expected_graph_risk": "LOW"
   },
   {
-    "id": "MEDIUM_001",
-    "timestamp": "2017-02-01 00:00:00",
-    "user": "Level6",
-    "ip": "137.53.0.0",
-    "action": "GetIntegration",
-    "service": "apigateway.amazonaws.com",
-    "region": "us-west-2",
-    "error": "NotFoundException",
-    "expected_risk": "MEDIUM"
-  },
-  {
-    "id": "MEDIUM_002",
+    "id": "BASELINE_MEDIUM_001",
     "timestamp": "2017-02-01 00:00:00",
     "user": "Unknown",
     "ip": "252.254.0.0",
@@ -41,10 +20,11 @@
     "service": "iam.amazonaws.com",
     "region": "us-east-1",
     "error": "AccessDenied",
-    "expected_risk": "MEDIUM"
+    "expected_baseline_risk": "MEDIUM",
+    "expected_graph_risk": "MEDIUM"
   },
   {
-    "id": "HIGH_001",
+    "id": "HIGH_STABLE_001",
     "timestamp": "2017-02-01 00:00:00",
     "user": "Unknown",
     "ip": "255.253.0.0",
@@ -52,10 +32,89 @@
     "service": "iam.amazonaws.com",
     "region": "us-east-1",
     "error": "NoError",
-    "expected_risk": "HIGH"
+    "expected_baseline_risk": "HIGH",
+    "expected_graph_risk": "HIGH"
   },
   {
-    "id": "HIGH_002",
+    "id": "GRAPH_ESCALATES_LOW_001",
+    "timestamp": "2017-06-01 00:00:00",
+    "user": "Level6",
+    "ip": "250.61.0.0",
+    "action": "GetUser",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_baseline_risk": "LOW",
+    "expected_graph_risk": "MEDIUM",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access"
+  },
+  {
+    "id": "GRAPH_ESCALATES_MEDIUM_001",
+    "timestamp": "2017-05-01 00:00:00",
+    "user": "Unknown",
+    "ip": "Unknown",
+    "action": "GetBucketPolicy",
+    "service": "s3.amazonaws.com",
+    "region": "us-west-2",
+    "error": "NoSuchBucketPolicy",
+    "expected_baseline_risk": "MEDIUM",
+    "expected_graph_risk": "HIGH",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access, Reconnaissance to Credential Access, Reconnaissance to Data Access"
+  },
+  {
+    "id": "GRAPH_ESCALATES_MEDIUM_002",
+    "timestamp": "2017-06-01 00:00:00",
+    "user": "Level6",
+    "ip": "57.253.0.0",
+    "action": "GetLoginProfile",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoSuchEntityException",
+    "expected_baseline_risk": "MEDIUM",
+    "expected_graph_risk": "HIGH",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access, Reconnaissance to Credential Access"
+  },
+  {
+    "id": "GRAPH_ESCALATES_MEDIUM_003",
+    "timestamp": "2017-06-01 00:00:00",
+    "user": "Level6",
+    "ip": "43.29.0.0",
+    "action": "ListUsers",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_baseline_risk": "MEDIUM",
+    "expected_graph_risk": "HIGH",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access"
+  },
+  {
+    "id": "GRAPH_ESCALATES_MEDIUM_004",
+    "timestamp": "2017-07-01 00:00:00",
+    "user": "Level6",
+    "ip": "0.18.0.0",
+    "action": "ListAccessKeys",
+    "service": "iam.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_baseline_risk": "MEDIUM",
+    "expected_graph_risk": "HIGH",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access, Reconnaissance to Credential Access"
+  },
+  {
+    "id": "TEMPORAL_INITIAL_ACCESS_001",
+    "timestamp": "2017-03-01 00:00:00",
+    "user": "Unknown",
+    "ip": "255.253.0.0",
+    "action": "ConsoleLogin",
+    "service": "signin.amazonaws.com",
+    "region": "us-east-1",
+    "error": "NoError",
+    "expected_baseline_risk": "LOW",
+    "expected_graph_risk": "MEDIUM",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access, Reconnaissance to Credential Access, Shared IP Reuse With Suspicious History"
+  },
+  {
+    "id": "TEMPORAL_PERSISTENCE_001",
     "timestamp": "2017-05-01 00:00:00",
     "user": "Unknown",
     "ip": "255.253.0.0",
@@ -63,6 +122,8 @@
     "service": "iam.amazonaws.com",
     "region": "us-east-1",
     "error": "NoError",
-    "expected_risk": "HIGH"
+    "expected_baseline_risk": "HIGH",
+    "expected_graph_risk": "HIGH",
+    "expected_attack_chain": "Recon Burst Before Sensitive Access, Reconnaissance to Credential Access, Credential Access to Privilege Escalation, Shared IP Reuse With Suspicious History"
   }
 ]
